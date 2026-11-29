@@ -1,73 +1,42 @@
-#include <stdexcept>
+#pragma once
 #include <iostream>
 
-template <typename T>
-class ArrayDeque {
+template <class T>
+class ArrDec {
 private:
     T* data;
     size_t capacity;   // реальный размер массива
     size_t head;       // индекс первого элемента
     size_t tail;       // индекс СЛЕДУЮЩЕГО за последним
     size_t count;      // количество элементов
-
-    void resize() {
-        size_t newCap = capacity * 2;
-        T* newData = new T[newCap];
-        for (size_t i = 0; i < count; ++i)
-            newData[i] = data[(head + i) % capacity];
-        delete[] data;
-        data = newData;
-        capacity = newCap;
-        head = 0;
-        tail = count;
-    }
+    
+    void resize();
 
 public:
-    explicit ArrayDeque(size_t cap = 8)
-        : capacity(cap), head(0), tail(0), count(0) {
-        data = new T[capacity];
-    }
+    ArrDec(size_t cap = 0);
+    ArrDec(const ArrDec<T>& other);
+    ArrDec(ArrDec<T>&& other) noexcept;
+    ~ArrDec();
 
-    ~ArrayDeque() { delete[] data; }
+    bool empty() const;
+    size_t size()  const;
+    void clear();
 
-    // Добавление в конец
-    void push_back(const T& value) {
-        if (count == capacity) resize();
-        data[tail] = value;
-        tail = (tail + 1) % capacity;
-        ++count;
-    }
+    void push_back(const T& value);
+    void push_front(const T& value);
+    void pop_back();
+    void pop_front();
 
-    // Добавление в начало
-    void push_front(const T& value) {
-        if (count == capacity) resize();
-        head = (head - 1 + capacity) % capacity;
-        data[head] = value;
-        ++count;
-    }
+    T& front();
+    const T& front() const;
+    T& back();
+    const T& back()  const;
 
-    // Удаление с конца
-    void pop_back() {
-        if (empty()) throw std::underflow_error("deque is empty");
-        tail = (tail - 1 + capacity) % capacity;
-        --count;
-    }
 
-    // Удаление с начала
-    void pop_front() {
-        if (empty()) throw std::underflow_error("deque is empty");
-        head = (head + 1) % capacity;
-        --count;
-    }
+    T& operator[](size_t i);
+    const T& operator[](size_t i) const;
 
-    T& front() { return data[head]; }
-    T& back()  { return data[(tail - 1 + capacity) % capacity]; }
-
-    bool empty() const { return count == 0; }
-    size_t size() const { return count; }
-
-    // Доступ по индексу (0 — начало)
-    T& operator[](size_t i) {
-        return data[(head + i) % capacity];
-    }
+    ArrDec& operator=(const ArrDec& other);
 };
+
+#include "forlab11_dec.tcc"
